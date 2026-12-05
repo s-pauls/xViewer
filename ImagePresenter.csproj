@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>xViwer</AssemblyName>
+    <!-- Точка входа в Program.cs; App.xaml генерирует свою, отсюда неоднозначность -->
+    <StartupObject>ImagePresenter.Program</StartupObject>
+    <RootNamespace>ImagePresenter</RootNamespace>
+    <Version>1.2.0</Version>
+    <Authors>Sergey Pauls</Authors>
+    <Description>Full-screen image presenter for teachers with natural sorting and drag-drop support</Description>
+    <ApplicationIcon>6011370.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="6011370.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Растеризация SVG: в WPF нет встроенного декодера этого формата -->
+    <PackageReference Include="SharpVectors.Reloaded" Version="1.8.5" />
+  </ItemGroup>
+
+</Project>
