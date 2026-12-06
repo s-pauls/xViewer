@@ -66,6 +66,26 @@ namespace ImagePresenter
             return true;
         }
 
+        public static bool IsSupported(string filePath) =>
+            SupportedExtensions.Contains(Path.GetExtension(filePath).ToLowerInvariant());
+
+        /// <summary>
+        /// Загружает папку файла, сортирует её и ставит текущей выбранную картинку.
+        /// </summary>
+        public bool LoadFile(string filePath)
+        {
+            var folder = Path.GetDirectoryName(filePath);
+            if (folder == null || !File.Exists(filePath) || !IsSupported(filePath))
+                return false;
+
+            if (!LoadFolder(folder))
+                return false;
+
+            var index = _images.FindIndex(f => string.Equals(f, filePath, StringComparison.OrdinalIgnoreCase));
+            _currentIndex = index >= 0 ? index : 0;
+            return true;
+        }
+
         public LoadedImage? LoadCurrentImage()
         {
             if (_currentIndex < 0 || _currentIndex >= _images.Count)

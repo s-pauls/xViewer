@@ -53,6 +53,12 @@ namespace ImagePresenter
             //}
 
             ShowStartScreen();
+
+            // Запуск через ассоциацию файла: открываем папку и показываем выбранную картинку
+            if (Program.StartupFile != null)
+            {
+                Loaded += (_, _) => LoadFolder(Path.GetDirectoryName(Program.StartupFile)!, Program.StartupFile);
+            }
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -190,7 +196,7 @@ namespace ImagePresenter
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {
                 string[] files = (string[])e.Data.GetData(DataFormats.FileDrop);
-                if (files.Length > 0 && Directory.Exists(files[0]))
+                if (files.Length > 0 && IsDroppable(files[0]))
                 {
                     DragDropHint.Visibility = Visibility.Visible;
                     e.Effects = DragDropEffects.Copy;
@@ -235,8 +241,17 @@ namespace ImagePresenter
                     LoadFolder(files[0]);
                     e.Handled = true;
                 }
+                else if (files.Length > 0 && File.Exists(files[0]) && ImageNavigator.IsSupported(files[0]))
+                {
+                    ResetZoom();
+                    LoadFolder(Path.GetDirectoryName(files[0])!, files[0]);
+                    e.Handled = true;
+                }
             }
         }
+
+        private static bool IsDroppable(string path) =>
+            Directory.Exists(path) || (File.Exists(path) && ImageNavigator.IsSupported(path));
 
         #endregion
 
@@ -321,7 +336,7 @@ namespace ImagePresenter
             ImageDisplay.Source = null;
         }
 
-        private void LoadFolder(string folderPath)
+        private void LoadFolder(string folderPath, string? filePath = null)
         {
             if (!Directory.Exists(folderPath))
             {
@@ -333,7 +348,7 @@ namespace ImagePresenter
                 return;
             }
 
-            if (_navigator.LoadFolder(folderPath))
+            if (filePath != null ? _navigator.LoadFile(filePath) : _navigator.LoadFolder(folderPath))
             {
                 _folderPath = folderPath;
                 _imagesLoaded = true;
